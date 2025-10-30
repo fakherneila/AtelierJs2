@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nombre Mystérieux - Interactif</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+        }
+        .input-group {
+            margin: 20px 0;
+        }
+        input[type="number"] {
+            padding: 12px;
+            font-size: 1.2em;
+            width: 100px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            transition: border 0.3s;
+        }
+        input[type="number"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #feedback {
+            margin: 20px 0;
+            font-size: 1.3em;
+            min-height: 50px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        .trop-petit { color: #e74c3c; }
+        .trop-grand { color: #e67e22; }
+        .bravo { color: #27ae60; animation: bounce 0.6s; }
+
+        .info {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+        .info span {
+            background: #ecf0f1;
+            padding: 8px 15px;
+            border-radius: 12px;
+            min-width: 80px;
+        }
+        #historique {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            max-height: 120px;
+            overflow-y: auto;
+            text-align: left;
+            font-family: monospace;
+            font-size: 0.95em;
+        }
+        #historique div {
+            padding: 4px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        #historique div:last-child {
+            border-bottom: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .game-over {
+            font-size: 1.5em;
+            margin: 20px 0;
+            color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 Nombre Mystérieux</h1>
+        <p class="subtitle">Trouvez le nombre entre 1 et 100 en moins de 8 essais !</p>
+
+        <div class="info">
+            <span id="tentatives">Essais restants : <strong>8</strong></span>
+            <span id="total">Tentatives : <strong>0</strong></span>
+        </div>
+
+        <div class="input-group">
+            <input type="number" id="guessInput" min="1" max="100" placeholder="?" autofocus>
+            <br>
+            <button onclick="proposer()" id="btnProposer">Essayer</button>
+            <button onclick="rejouer()" id="btnRejouer" style="display:none;">Rejouer</button>
+        </div>
+
+        <div id="feedback"></div>
+        <div id="result"></div>
+
+        <div id="historique"></div>
+    </div>
+
+    <script>
+        let nombreMystere = genererNombre();
+        let tentatives = 0;
+        const MAX_ESSAIS = 8;
+
+        function genererNombre() {
+            return Math.floor(Math.random() * 100) + 1;
+        }
+
+        function updateEssais() {
+            const restants = MAX_ESSAIS - tentatives;
+            document.getElementById("tentatives").innerHTML = `Essais restants : <strong>${restants}</strong>`;
+            document.getElementById("total").innerHTML = `Tentatives : <strong>${tentatives}</strong>`;
+
+            if (restants <= 0) {
+                finirJeu(false);
+            }
+        }
+
+        function proposer() {
+            const input = document.getElementById("guessInput");
+            const proposition = parseInt(input.value);
+
+            if (isNaN(proposition) || proposition < 1 || proposition > 100) {
+                alert("Veuillez entrer un nombre entre 1 et 100 !");
+                return;
+            }
+
+            tentatives++;
+            updateEssais();
+            ajouterHistorique(proposition);
+
+            const feedback = document.getElementById("feedback");
+
+            if (proposition === nombreMystere) {
+                finirJeu(true);
+            } else if (proposition < nombreMystere) {
+                feedback.textContent = "Trop petit !";
+                feedback.className = "trop-petit";
+            } else {
+                feedback.textContent = "Trop grand !";
+                feedback.className = "trop-grand";
+            }
+
+            input.value = '';
+            input.focus();
+        }
+
+        function ajouterHistorique(nb) {
+            const hist = document.getElementById("historique");
+            const div = document.createElement("div");
+            div.textContent = `${tentatives}. ${nb} → ${nb < nombreMystere ? 'trop petit' : nb > nombreMystere ? 'trop grand' : 'trouvé !'}`;
+            hist.prepend(div);
+        }
+
+        function finirJeu(gagne) {
+            const feedback = document.getElementById("feedback");
+            const result = document.getElementById("result");
+            const btnProposer = document.getElementById("btnProposer");
+            const btnRejouer = document.getElementById("btnRejouer");
+
+            btnProposer.disabled = true;
+            btnProposer.style.display = "none";
+            btnRejouer.style.display = "inline-block";
+
+            if (gagne) {
+                feedback.textContent = `🎉 Bravo ! C'était bien ${nombreMystere} !`;
+                feedback.className = "bravo";
+                result.textContent = `Trouvé en ${tentatives} essai${tentatives > 1 ? 's' : ''} !`;
+            } else {
+                feedback.textContent = `😞 Perdu ! Le nombre était ${nombreMystere}.`;
+                feedback.className = "game-over";
+                result.textContent = "Plus d'essais...";
+            }
+        }
+
+        function rejouer() {
+            nombreMystere = genererNombre();
+            tentatives = 0;
+            document.getElementById("feedback").textContent = "";
+            document.getElementById("feedback").className = "";
+            document.getElementById("result").textContent = "";
+            document.getElementById("historique").innerHTML = "";
+            document.getElementById("guessInput").value = "";
+            document.getElementById("btnProposer").disabled = false;
+            document.getElementById("btnProposer").style.display = "inline-block";
+            document.getElementById("btnRejouer").style.display = "none";
+            updateEssais();
+            document.getElementById("guessInput").focus();
+        }
+
+        document.getElementById("guessInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                proposer();
+            }
+        });
+
+        updateEssais();
+    </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>titre</title>
+<script type="text/javascript" src="script.js"></script>
+</head>
+<body>
+<h1 onClick="showHxContent(1)">J'ai un texte caché!</h1>
+<div id="title1" style="display:none">
+<p>Bonjours je suis le premier fils de h1</p>
+<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Error dolorem provident, blanditiis iusto consequatur unde!</p>
+</div>
+<h1 onClick="showHxContent(2)">Je cache une image click me!</h1>
+<div id="title2" style="display:none">
+    <img
+    src="sm.jpg"
+    alt="supermario"
+    width="200"
+    height="250" />
+    <p>SuperMario</p>
+
+</div>
+<h1 onClick="showHxContent(3)">Je cache des liens utiles</h1>
+<div id="title3" style="display:none">
+<ul>
+  <li><a href="https://developer.mozilla.org/fr/docs/Web/HTML">HTML</a></li>
+  <li><a href="https://developer.mozilla.org/fr/docs/Web/CSS">CSS</a></li>
+  <li><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript">JavaScript</a></li>
+</ul>
+</div>
+<h1 onClick="showHxContent(4)">Je cache un émoji</h1>
+<div id="title4" style="display:none">
+    <img
+    src="Smiley.png"
+    alt="un emoji"
+    width="200"
+    height="250" />
+</div>
+<p>
+<input type="submit" value="Masquer" onClick="hideAllDivs()"/>
+</p>
+<p>
+<label for="title">Titre :</label>
+<input type="text" id="title" title="Entrez un titre" placeholder="Entrez un titre" />
+<input type="submit" value="Afficher" onClick="alertTitle()"/>
+</p>
+</body>
+</html>
